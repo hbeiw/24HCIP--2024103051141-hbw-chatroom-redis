@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聊天室 · {{ nickname }}</title>
+  <style>
+    :root {
+      --primary: #ffd54f;
+      --primary-dark: #f9a825;
+      --ink: #6d4c41;
+      --card: #ffffff;
+      --text: #4e342e;
+      --muted: #a1887f;
+      --border: #fff176;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #fffde7 0%, #fff9c4 45%, #ffe082 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      height: 85vh;
+      min-height: 560px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(240,173,26,.28);
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 240px;
+      background: #fffdf5;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+    .brand h1 { margin: 0; font-size: 20px; color: var(--primary-dark); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .side-title { padding: 18px 20px 8px; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 1px; }
+    #onlineList { list-style: none; margin: 0; padding: 0 12px; overflow-y: auto; flex: 1; }
+    #onlineList li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 14px; color: var(--text);
+    }
+    #onlineList li:hover { background: #fff9c4; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #ffe082, #ffd54f);
+      color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #66bb6a; margin-left: auto; box-shadow: 0 0 0 3px rgba(102,187,106,.2); }
+    .me-card {
+      margin: 12px; padding: 14px;
+      background: linear-gradient(135deg, #fff176, #ffd54f);
+      border-radius: 12px; color: var(--ink);
+    }
+    .me-card .me-name { font-weight: 700; font-size: 14px; }
+    .me-card .me-label { font-size: 11px; opacity: .8; }
+    .me-card a {
+      display: inline-block; margin-top: 10px; color: var(--ink);
+      text-decoration: none; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,.45); padding: 6px 12px; border-radius: 8px;
+    }
+    .me-card a:hover { background: rgba(255,255,255,.7); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .header {
+      padding: 20px 28px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header h2 { margin: 0; font-size: 18px; color: var(--text); }
+    .header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff9c4; color: var(--primary-dark);
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 700;
+    }
+    .badge .pulse { width: 7px; height: 7px; border-radius: 50%; background: #66bb6a; animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(102,187,106,.5); }
+      50% { box-shadow: 0 0 0 6px rgba(102,187,106,0); }
+    }
+    #messages { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+    .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 75%; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .msg.mine { flex-direction: row-reverse; align-self: flex-end; }
+    .msg .avatar { width: 34px; height: 34px; }
+    .bubble { background: #f5f5f4; padding: 10px 14px; border-radius: 4px 16px 16px 16px; min-width: 0; }
+    .msg.mine .bubble {
+      background: linear-gradient(135deg, #fff176, #ffd54f);
+      color: var(--ink);
+      border-radius: 16px 4px 16px 16px;
+    }
+    .bubble .nick { display: block; font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+    .msg.mine .bubble .nick { color: #8d6e63; }
+    .bubble .content { font-size: 14px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; }
+    .bubble .time { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .msg.mine .bubble .time { color: #8d6e63; opacity: .8; text-align: right; }
+    .composer { padding: 18px 28px 24px; border-top: 1px solid var(--border); }
+    #error { color: #e53935; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 10px; }
+    #content {
+      flex: 1; padding: 12px 16px; border: 2px solid var(--border);
+      border-radius: 12px; font-size: 14px; outline: none;
+      transition: border-color .2s; font-family: inherit;
+    }
+    #content:focus { border-color: var(--primary-dark); }
+    .btn {
+      padding: 12px 22px; border: none; border-radius: 12px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform .15s, box-shadow .15s; font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #fff176, #ffd54f);
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(240,173,26,.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(240,173,26,.55); }
+    .btn-ghost { background: #fff9c4; color: var(--primary-dark); }
+    .btn-ghost:hover { background: #fff176; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #ffe082; border-radius: 3px; }
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .app { border-radius: 0; height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>ChatRoom</h1>
+      <p>Redis 实时聊天室</p>
+    </div>
+    <div class="side-title">在线成员 · <span id="onlineCount">0</span></div>
+    <ul id="onlineList"></ul>
+    <div class="me-card">
+      <div class="me-label">当前登录</div>
+      <div class="me-name" id="meName">{{ nickname }}</div>
+      <a href="/logout">退出登录</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="header">
+      <div>
+        <h2>聊天大厅</h2>
+        <div class="sub">消息实时同步 · 最近 200 条热消息</div>
+      </div>
+      <div class="badge"><span class="pulse"></span><span id="onlineText">在线</span></div>
+    </div>
+    <div id="messages"></div>
+    <div class="composer">
+      <div id="error"></div>
+      <div class="input-row">
+        <input id="content" maxlength="500" placeholder="输入消息，回车发送…" autocomplete="off">
+        <button class="btn btn-primary" id="sendBtn">发送</button>
+        <button class="btn btn-ghost" id="moreBtn">历史</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const ME = "{{ nickname }}";
+  const msgs = document.getElementById('messages');
+  const err = document.getElementById('error');
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+  }
+  function avatarChar(name) { return (name || '?').trim().charAt(0).toUpperCase(); }
+  function fmtTime(s) {
+    if (!s) return '';
+    const m = String(s).match(/\d{2}:\d{2}/);
+    return m ? m[0] : String(s);
+  }
+  function render(list, prepend) {
+    const html = list.map(m => {
+      const mine = m.nickname === ME;
+      const cls = mine ? 'msg mine' : 'msg';
+      return `<div class="${cls}">
+        <div class="avatar">${esc(avatarChar(m.nickname))}</div>
+        <div class="bubble">
+          <span class="nick">${esc(m.nickname)}</span>
+          <span class="content">${esc(m.content)}</span>
+          <span class="time">${esc(fmtTime(m.sent_at))}</span>
+        </div>
+      </div>`;
+    }).join('');
+    if (prepend) msgs.insertAdjacentHTML('afterbegin', html);
+    else msgs.innerHTML = html;
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  async function loadHot() {
+    const r = await fetch('/api/hot');
+    render((await r.json()).messages.reverse(), false);
+  }
+  async function loadOnline() {
+    const r = await fetch('/api/online');
+    const list = (await r.json()).online || [];
+    document.getElementById('onlineList').innerHTML = list.map(n =>
+      `<li><div class="avatar">${esc(avatarChar(n))}</div><span>${esc(n)}</span><span class="dot"></span></li>`
+    ).join('');
+    document.getElementById('onlineCount').textContent = list.length;
+    document.getElementById('onlineText').textContent = list.length + ' 人在线';
+  }
+  async function send() {
+    const input = document.getElementById('content');
+    const content = input.value.trim();
+    if (!content) return;
+    err.textContent = '';
+    const r = await fetch('/api/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({content})
+    });
+    const d = await r.json();
+    if (r.ok) { input.value = ''; loadHot(); }
+    else { err.textContent = d.error || '发送失败'; }
+  }
+  document.getElementById('sendBtn').onclick = send;
+  document.getElementById('content').addEventListener('keydown', e => {
+    if (e.key === 'Enter') send();
+  });
+  document.getElementById('moreBtn').onclick = async () => {
+    const r = await fetch('/api/messages');
+    render((await r.json()).messages, true);
+  };
+  loadHot();
+  loadOnline();
+  setInterval(loadHot, 3000);
+  setInterval(loadOnline, 5000);
+  setInterval(() => fetch('/api/heartbeat', {method: 'POST'}), 30000);
+</script>
+</body>
+</html>
