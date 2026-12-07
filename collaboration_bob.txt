@@ -1,0 +1,3 @@
+﻿GitHub collaboration test file.
+This file was created by collaborator B (bob).
+Verified: clone -> branch -> commit -> push -> Pull Request.
