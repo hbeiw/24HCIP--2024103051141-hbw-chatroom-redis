@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · ChatRoom</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #fffde7 0%, #fff9c4 45%, #ffe082 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 25px 60px rgba(240,173,26,.28);
+    }
+    .logo {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff176, #ffd54f);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(240,173,26,.4);
+      margin-bottom: 20px;
+    }
+    .logo svg { width: 28px; height: 28px; }
+    h2 { margin: 0 0 6px; font-size: 24px; color: #4e342e; }
+    .subtitle { margin: 0 0 28px; color: #a1887f; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #6d4c41; margin-bottom: 8px; }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #fff176;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+      font-family: inherit;
+    }
+    input:focus { border-color: #f9a825; }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff176, #ffd54f);
+      color: #6d4c41;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(240,173,26,.4);
+      transition: transform .15s, box-shadow .15s;
+      font-family: inherit;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(240,173,26,.55); }
+    .error {
+      background: #fff3e0;
+      color: #c62828;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin: 0 0 18px;
+      border: 1px solid #ffcdd2;
+    }
+    .footer { margin-top: 24px; text-align: center; font-size: 12px; color: #a1887f; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#6d4c41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+  </div>
+  <h2>欢迎来到 ChatRoom</h2>
+  <p class="subtitle"> Redis 驱动的实时聊天室</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <label for="nickname">你的昵称</label>
+    <input id="nickname" name="nickname" maxlength="32" placeholder="输入昵称，例如：小明" autofocus required>
+    <button type="submit">进入聊天室 →</button>
+  </form>
+  <div class="footer">同一昵称只能一人使用 · 登录态 30 分钟</div>
+</div>
+</body>
+</html>
